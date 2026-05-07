@@ -1,0 +1,23 @@
+{
+  "commands": {
+    "ownerAllowFrom": ["telegram:123456789"]
+  },
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "botToken": {
+        "source": "env",
+        "provider": "default",
+        "id": "TELEGRAM_BOT_TOKEN"
+      },
+      "dmPolicy": "allowlist",
+      "allowFrom": ["123456789"],
+      "execApprovals": {
+        "enabled": "auto",
+        "approvers": ["123456789"],
+        "agentFilter": ["approval"],
+        "target": "dm"
+      }
+    }
+  }
+}

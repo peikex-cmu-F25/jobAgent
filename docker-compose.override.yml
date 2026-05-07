@@ -1,0 +1,56 @@
+services:
+  openclaw-gateway:
+    build:
+      args:
+        OPENCLAW_EXTENSIONS: ${OPENCLAW_EXTENSIONS:-codex browser acpx telegram duckduckgo openai ollama memory-core}
+        OPENCLAW_DOCKER_APT_PACKAGES: ${OPENCLAW_DOCKER_APT_PACKAGES:-git curl jq}
+        OPENCLAW_INSTALL_BROWSER: ${OPENCLAW_INSTALL_BROWSER:-1}
+        OPENCLAW_INSTALL_DOCKER_CLI: ${OPENCLAW_INSTALL_DOCKER_CLI:-1}
+    environment:
+      HOME: /home/node
+      NODE_COMPILE_CACHE: /home/node/.openclaw/cache/node-compile
+      OPENCLAW_CONFIG_DIR: /home/node/.openclaw
+      OPENCLAW_NO_RESPAWN: "1"
+      OPENCLAW_WORKSPACE_DIR: /home/node/.openclaw/workspace
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      CODEX_API_KEY: ${CODEX_API_KEY:-}
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
+      OPENCLAW_TZ: ${OPENCLAW_TZ:-America/Los_Angeles}
+    volumes:
+      # Standard OpenClaw mounts
+      - ${OPENCLAW_CONFIG_DIR}:/home/node/.openclaw
+      - ${OPENCLAW_WORKSPACE_DIR}:/home/node/.openclaw/workspace
+      # Host-path parity for Docker sandbox. This mirrors the same host paths
+      # inside the container so sandbox sibling containers can mount them by the
+      # exact host path strings written in config.
+      - ${OPENCLAW_CONFIG_DIR}:${OPENCLAW_CONFIG_DIR}
+      - ${OPENCLAW_WORKSPACE_DIR}:${OPENCLAW_WORKSPACE_DIR}
+      # Sandbox orchestration
+      - ${OPENCLAW_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+    group_add:
+      # Docker Desktop exposes the socket as root-owned inside the container.
+      # Keep the detected docker GID and add root as a fallback so sandboxed
+      # agent containers can still talk to the host daemon on macOS.
+      - "0"
+      - ${DOCKER_GID:-999}
+
+  openclaw-cli:
+    environment:
+      HOME: /home/node
+      NODE_COMPILE_CACHE: /home/node/.openclaw/cache/node-compile
+      OPENCLAW_CONFIG_DIR: /home/node/.openclaw
+      OPENCLAW_NO_RESPAWN: "1"
+      OPENCLAW_WORKSPACE_DIR: /home/node/.openclaw/workspace
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      CODEX_API_KEY: ${CODEX_API_KEY:-}
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
+      OPENCLAW_TZ: ${OPENCLAW_TZ:-America/Los_Angeles}
+    volumes:
+      - ${OPENCLAW_CONFIG_DIR}:/home/node/.openclaw
+      - ${OPENCLAW_WORKSPACE_DIR}:/home/node/.openclaw/workspace
+      - ${OPENCLAW_CONFIG_DIR}:${OPENCLAW_CONFIG_DIR}
+      - ${OPENCLAW_WORKSPACE_DIR}:${OPENCLAW_WORKSPACE_DIR}
+      - ${OPENCLAW_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+    group_add:
+      - "0"
+      - ${DOCKER_GID:-999}

@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+set -eu
+
+for candidate in \
+  /home/node/.cache/ms-playwright/chromium-*/chrome-linux/chrome \
+  /root/.cache/ms-playwright/chromium-*/chrome-linux/chrome
+do
+  if [ -x "${candidate}" ]; then
+    exec "${candidate}" "$@"
+  fi
+done
+
+echo "No Playwright Chromium binary found under /home/node/.cache/ms-playwright or /root/.cache/ms-playwright." >&2
+exit 1
